@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Entrega de flores para Berth</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background: #ff9e4f;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      overflow: hidden;
+      font-family: 'Press Start 2P', monospace;
+      image-rendering: pixelated;
+    }
+
+    /* Cielo pixelado (aparece después) */
+    .cielo {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(#ff7043 20%, #ffb74d 50%, #fff176 80%);
+      z-index: -1;
+      opacity: 0;
+      animation: mostrarCielo 2s forwards;
+      animation-delay: 4s;
+      image-rendering: pixelated;
+    }
+
+    @keyframes mostrarCielo {
+      to { opacity: 1; }
+    }
+
+    /* Carta pixelada en forma de flor */
+    .carta {
+      display: grid;
+      grid-template-columns: repeat(6, 20px);
+      grid-template-rows: repeat(6, 20px);
+      gap: 2px;
+    }
+
+    .pixel {
+      width: 20px;
+      height: 20px;
+      background: transparent;
+      opacity: 0;
+    }
+
+    .pixel.petalo {
+      background: #fdd835;
+      animation: abrir 0.6s forwards;
+    }
+
+    .pixel.centro {
+      background: #f57f17;
+      animation: abrir 0.6s forwards;
+    }
+
+    @keyframes abrir {
+      from { opacity: 0; transform: scale(0); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    /* Texto final */
+    .mensaje {
+      position: absolute;
+      bottom: 10%;
+      width: 100%;
+      text-align: center;
+      font-size: 14px;
+      color: #222;
+      opacity: 0;
+      animation: mostrarTexto 2s forwards;
+      animation-delay: 5s;
+    }
+
+    @keyframes mostrarTexto {
+      to { opacity: 1; }
+    }
+
+    /* Flores pixeladas (más realistas) */
+    .flor {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      background: #f57f17; /* centro naranja */
+      box-shadow:
+        -8px 0 #fdd835,   /* pétalo izq */
+        8px 0 #fdd835,    /* pétalo der */
+        0 -8px #fdd835,   /* pétalo arriba */
+        0 8px #fdd835;    /* pétalo abajo */
+      opacity: 0;
+      transform: scale(0);
+      animation: crecer 0.6s forwards;
+      image-rendering: pixelated;
+    }
+
+    @keyframes crecer {
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+  </style>
+
+  <!-- Fuente estilo pixel -->
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- Carta pixelada -->
+  <div class="carta" id="carta"></div>
+
+  <!-- Atardecer -->
+  <div class="cielo"></div>
+
+  <!-- Mensaje -->
+  <div class="mensaje">🌼 Entrega de flores para Berth! 🌼</div>
+
+  <script>
+    const carta = document.getElementById("carta");
+
+    // Patrón simple de flor (6x6) donde 1 = pétalo, 2 = centro
+    const patron = [
+      [0,1,1,1,1,0],
+      [1,1,0,0,1,1],
+      [1,0,2,2,0,1],
+      [1,0,2,2,0,1],
+      [1,1,0,0,1,1],
+      [0,1,1,1,1,0]
+    ];
+
+    // Crear la flor pixel por pixel con delay
+    let delay = 0;
+    patron.forEach(fila => {
+      fila.forEach(valor => {
+        const px = document.createElement("div");
+        px.classList.add("pixel");
+
+        if(valor === 1) px.classList.add("petalo");
+        if(valor === 2) px.classList.add("centro");
+
+        // animación en cascada
+        px.style.animationDelay = delay + "s";
+        if(valor !== 0) delay += 0.1;
+
+        carta.appendChild(px);
+      });
+    });
+
+    // Luego de abrir la flor, empiezan a aparecer flores en el campo
+    setTimeout(() => {
+      setInterval(() => {
+        const flor = document.createElement("div");
+        flor.classList.add("flor");
+
+        flor.style.left = Math.floor(Math.random() * window.innerWidth) + "px";
+        flor.style.top = Math.floor(Math.random() * (window.innerHeight - 100) + 50) + "px";
+        flor.style.animationDelay = (Math.random() * 0.3) + "s";
+
+        document.body.appendChild(flor);
+
+        setTimeout(() => flor.remove(), 6000);
+      }, 200); // nacen rápido
+    }, 4000); // espera a que se abra la carta
+  </script>
+</body>
+</html>
+
